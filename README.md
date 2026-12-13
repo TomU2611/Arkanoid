@@ -6,14 +6,7 @@ across four levels.
 
 ## Play on Windows
 
-The Windows build is a portable app: it includes its own Java runtime, so Java
-does not need to be installed on the computer that runs it.
-
-1. Open the repository's **Actions** tab and select **Build Windows app**.
-2. Open the latest successful run and download the `Arkanoid-Windows-x64`
-   artifact.
-3. Extract the downloaded ZIP, open the `Arkanoid` folder, and run
-   `Arkanoid.exe`.
+Download and run `Arkanoid.exe`.
 
 The app opens a level-selection dialog. Enter any combination of levels `1` to
 `4` separated by spaces (for example, `1 2 3 4`).
@@ -64,7 +57,13 @@ this app image on Windows and publishes it as a downloadable artifact.
 
 ## Project structure
 
-- `Ass6Game.java` - application entry point and level selection
-- Java source files in the repository root - gameplay, physics, geometry,
-  levels, and shared interfaces organized by Java package
-- `biuoop-1.4.jar` - bundled graphics and input library
+```text
+src/main/java/     Java source, grouped into package-matching directories
+lib/               Bundled runtime library (biuoop)
+tools/             Checkstyle tool JAR
+config/            Checkstyle configuration and application manifest
+build.xml          Ant build, run, check, and packaging tasks
+```
+
+`Ass6Game` is the application entry point. The game logic is separated into
+packages for gameplay, game objects, mechanics, geometry, and interfaces.
