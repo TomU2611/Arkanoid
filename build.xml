@@ -1,33 +1,75 @@
-<project default="compile">
+<project name="Arkanoid" default="jar">
+    <property name="build.dir" value="build"/>
+    <property name="dist.dir" value="dist"/>
+    <property name="classes.dir" value="${build.dir}/classes"/>
+    <property name="package-input.dir" value="${build.dir}/package-input"/>
 
-    <!-- Define a property, which is like a variable for the build file, -->
-    <!--  with the classpath for all compilation & execution targets. -->
-    <property name="classpath" value="bin:biuoop-1.4.jar" />
-
-    <!-- Compile all java files under `src`, and export .class files into `bin` -->
     <target name="compile">
-        <mkdir dir="bin"/>
-        <javac classpath="${classpath}" srcdir="src" destdir="bin" includeantruntime="false"/>
+        <mkdir dir="${classes.dir}"/>
+        <javac srcdir="." destdir="${classes.dir}" includeantruntime="false"
+               encoding="UTF-8" release="21">
+            <classpath>
+                <pathelement location="biuoop-1.4.jar"/>
+            </classpath>
+            <include name="**/*.java"/>
+            <exclude name="build/**"/>
+            <exclude name="dist/**"/>
+        </javac>
     </target>
 
-    <target name="clean">
-        <delete dir="bin"/>
+    <target name="jar" depends="compile">
+        <mkdir dir="${dist.dir}/lib"/>
+        <copy file="biuoop-1.4.jar" todir="${dist.dir}/lib"/>
+        <jar destfile="${dist.dir}/Arkanoid.jar" basedir="${classes.dir}">
+            <manifest>
+                <attribute name="Main-Class" value="Ass6Game"/>
+                <attribute name="Class-Path" value="lib/biuoop-1.4.jar"/>
+            </manifest>
+        </jar>
     </target>
 
-    <target name="run" depends="compile" >
-        <java classname="Ass6Game" classpath="${classpath}" fork="true">
-            <!-- This specifies to pass the arguments from the `ant` command into the `java` execution command -->
-            <arg line="${args}"/>
+    <target name="run" depends="compile">
+        <java classname="Ass6Game" fork="true">
+            <classpath>
+                <pathelement location="${classes.dir}"/>
+                <pathelement location="biuoop-1.4.jar"/>
+            </classpath>
         </java>
     </target>
 
-    <taskdef resource="com/puppycrawl/tools/checkstyle/ant/checkstyle-ant-task.properties"
-         classpath="checkstyle-8.44-all.jar"/>
+    <target name="package" depends="jar" description="Create a portable Windows app image">
+        <delete dir="${build.dir}/app-image/Arkanoid"/>
+        <delete dir="${package-input.dir}"/>
+        <mkdir dir="${build.dir}/app-image"/>
+        <mkdir dir="${package-input.dir}/lib"/>
+        <copy file="${dist.dir}/Arkanoid.jar" todir="${package-input.dir}"/>
+        <copy file="${dist.dir}/lib/biuoop-1.4.jar" todir="${package-input.dir}/lib"/>
+        <exec executable="jpackage" failonerror="true">
+            <arg value="--type"/>
+            <arg value="app-image"/>
+            <arg value="--name"/>
+            <arg value="Arkanoid"/>
+            <arg value="--input"/>
+            <arg value="${package-input.dir}"/>
+            <arg value="--main-jar"/>
+            <arg value="Arkanoid.jar"/>
+            <arg value="--main-class"/>
+            <arg value="Ass6Game"/>
+            <arg value="--dest"/>
+            <arg value="${build.dir}/app-image"/>
+        </exec>
+    </target>
 
     <target name="check">
+        <taskdef resource="com/puppycrawl/tools/checkstyle/ant/checkstyle-ant-task.properties"
+                 classpath="checkstyle-8.44-all.jar"/>
         <checkstyle config="biuoop.xml">
-            <fileset dir="src" includes="*/.java"/>
+            <fileset dir="." includes="**/*.java" excludes="build/**,dist/**"/>
         </checkstyle>
     </target>
 
+    <target name="clean">
+        <delete dir="${build.dir}"/>
+        <delete dir="${dist.dir}"/>
+    </target>
 </project>
