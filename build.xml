@@ -1,30 +1,26 @@
 <project name="Arkanoid" default="jar">
+    <property name="src.dir" value="src/main/java"/>
     <property name="build.dir" value="build"/>
     <property name="dist.dir" value="dist"/>
     <property name="classes.dir" value="${build.dir}/classes"/>
     <property name="package-input.dir" value="${build.dir}/package-input"/>
+    <property name="library.jar" value="lib/biuoop-1.4.jar"/>
 
     <target name="compile">
         <mkdir dir="${classes.dir}"/>
-        <javac srcdir="." destdir="${classes.dir}" includeantruntime="false"
+        <javac srcdir="${src.dir}" destdir="${classes.dir}" includeantruntime="false"
                encoding="UTF-8" release="21">
             <classpath>
-                <pathelement location="biuoop-1.4.jar"/>
+                <pathelement location="${library.jar}"/>
             </classpath>
-            <include name="**/*.java"/>
-            <exclude name="build/**"/>
-            <exclude name="dist/**"/>
         </javac>
     </target>
 
     <target name="jar" depends="compile">
         <mkdir dir="${dist.dir}/lib"/>
-        <copy file="biuoop-1.4.jar" todir="${dist.dir}/lib"/>
+        <copy file="${library.jar}" todir="${dist.dir}/lib"/>
         <jar destfile="${dist.dir}/Arkanoid.jar" basedir="${classes.dir}">
-            <manifest>
-                <attribute name="Main-Class" value="Ass6Game"/>
-                <attribute name="Class-Path" value="lib/biuoop-1.4.jar"/>
-            </manifest>
+            <manifest file="config/MANIFEST.MF"/>
         </jar>
     </target>
 
@@ -32,7 +28,7 @@
         <java classname="Ass6Game" fork="true">
             <classpath>
                 <pathelement location="${classes.dir}"/>
-                <pathelement location="biuoop-1.4.jar"/>
+                <pathelement location="${library.jar}"/>
             </classpath>
         </java>
     </target>
@@ -62,9 +58,9 @@
 
     <target name="check">
         <taskdef resource="com/puppycrawl/tools/checkstyle/ant/checkstyle-ant-task.properties"
-                 classpath="checkstyle-8.44-all.jar"/>
-        <checkstyle config="biuoop.xml">
-            <fileset dir="." includes="**/*.java" excludes="build/**,dist/**"/>
+                 classpath="tools/checkstyle-8.44-all.jar"/>
+        <checkstyle config="config/checkstyle.xml">
+            <fileset dir="${src.dir}" includes="**/*.java"/>
         </checkstyle>
     </target>
 
